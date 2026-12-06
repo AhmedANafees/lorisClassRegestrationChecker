@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seat Watch · Email alerts when a full Laurier class opens</title>
+<meta name="description" content="Pick a full section of a Laurier course and get an email within minutes of a seat opening. No LORIS login needed.">
+<meta property="og:title" content="Seat Watch for Laurier students">
+<meta property="og:description" content="Get an email within minutes of a seat opening in your full class.">
+<meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120e" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="/static/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191711'/%3E%3Crect x='7' y='7' width='7.5' height='7.5' rx='2' fill='%235b564a'/%3E%3Crect x='17.5' y='7' width='7.5' height='7.5' rx='2' fill='%235b564a'/%3E%3Crect x='7' y='17.5' width='7.5' height='7.5' rx='2' fill='%235b564a'/%3E%3Crect x='17.5' y='17.5' width='7.5' height='7.5' rx='2' fill='%23e3a21a'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#watch">Skip to the sign-up form</a>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Seat Watch home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><rect x="7" y="7" width="7.5" height="7.5" rx="2" fill="#5b564a"/><rect x="17.5" y="7" width="7.5" height="7.5" rx="2" fill="#5b564a"/><rect x="7" y="17.5" width="7.5" height="7.5" rx="2" fill="#5b564a"/><rect x="17.5" y="17.5" width="7.5" height="7.5" rx="2" fill="#e3a21a"/></svg>
+      Seat Watch
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="opt" href="#how">How it works</a>
+      <a class="opt" href="#faq">FAQ</a>
+      <a href="/manage">My alerts</a>
+      <a href="#watch">Watch a course</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="h1">
+      <div>
+        <h1 id="h1">Know within minutes when a seat opens in your full Laurier class.</h1>
+        <p class="lede">Pick the sections you need and leave your email. Seat Watch checks LORIS every 3 minutes and emails you as soon as a full section has room.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#watch">Watch a course</a>
+          <a class="btn quiet" href="#how">How it works</a>
+        </div>
+        <ul class="facts">
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>No Laurier password</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Checked every 3 minutes</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Stop alerts from any email</li>
+        </ul>
+      </div>
+
+      <!-- The one authored moment: a section flips from full to open and the alert arrives -->
+      <div class="stage" id="stage" role="img" aria-label="Example: CP 212 section A goes from full to 2 seats open, and a Seat Watch email arrives saying a seat opened.">
+        <div class="stage-row" aria-hidden="true">
+          <span class="name">CP 212 A · Lecture</span>
+          <span class="meta mono">CRN 1122 · MW 2:30pm</span>
+          <span class="counter"><span class="count" id="count">0/50</span><span class="state" id="state">FULL</span></span>
+        </div>
+        <div class="tick" aria-hidden="true"><span class="dot"></span><i></i><span id="tickLabel">checking LORIS</span></div>
+        <div class="mail" aria-hidden="true">
+          <div class="from"><span>Seat Watch</span><span class="mono">now</span></div>
+          <p class="subj">Seat open: CP 212 A</p>
+          <p class="body">2 of 50 seats open in Winter 2027. Register on LORIS before they go.</p>
+        </div>
+        <span class="example">Example</span>
+        <button class="replay" type="button" id="replay" aria-label="Replay the example">Replay</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<section class="band" id="watch" aria-labelledby="watch-h">
+  <div class="wrap narrow">
+    <h2 id="watch-h">Watch a course</h2>
+    <p class="sub">Three steps, about a minute. Alerts start once you confirm your email.</p>
+
+    <div class="step">
+      <h3><span class="n">1/3</span>Find the section</h3>
+      <div class="tabs" role="tablist" aria-label="Search by">
+        <button type="button" role="tab" class="tab active" data-mode="course" aria-selected="true">Course code</button>
+        <button type="button" role="tab" class="tab" data-mode="crn" aria-selected="false">CRN</button>
+      </div>
+      <form id="search">
+        <div class="row three" id="courseFields">
+          <div><label for="term">Term</label><select id="term" required><option>Loading terms…</option></select></div>
+          <div><label for="subject">Subject</label><select id="subject" required><option value="">Loading subjects…</option></select></div>
+          <div><label for="course">Course number</label><input id="course" placeholder="212" autocomplete="off" autocapitalize="characters" required></div>
+        </div>
+        <div class="row hidden" id="crnFields">
+          <div id="termSlot"></div>
+          <div><label for="crn">CRN</label><input id="crn" inputmode="numeric" placeholder="1122" autocomplete="off"></div>
+        </div>
+        <button type="submit" id="searchBtn" class="block">Show sections</button>
+      </form>
+      <div id="searchMsg" role="status"></div>
+    </div>
+
+    <div class="step hidden" id="pick">
+      <h3><span class="n">2/3</span>Choose what to watch</h3>
+      <div class="sections" id="sections"></div>
+      <p class="hint">Need a lab or tutorial too? Tick it as well, so you hear about every part you need.</p>
+    </div>
+
+    <div class="step hidden" id="notify">
+      <h3><span class="n">3/3</span>Where should the alert go?</h3>
+      <form id="watch-form">
+        <div style="margin-bottom:14px"><label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@mylaurier.ca" autocomplete="email" required></div>
+        <div id="captcha" style="margin-bottom:14px"></div>
+        <button type="submit" id="watchBtn" class="block">Watch these sections</button>
+      </form>
+      <div id="watchMsg" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h">How it works</h2>
+    <p class="sub">LORIS has a public class search that shows seats to anyone, signed in or not. Seat Watch reads it on a timer and does the refreshing for you.</p>
+    <figure class="drawing" style="margin:0">
+      <svg class="h" viewBox="0 0 960 330" role="img" aria-labelledby="dh">
+        <title id="dh">LORIS public class search is checked by Seat Watch every 3 minutes; when a section goes from full to open, an email reaches your inbox seconds later.</title>
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          <marker id="tk" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M5 0V10" stroke="currentColor" stroke-width="1.5"/></marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="30" y="118" width="220" height="92" rx="12" fill="var(--paper)"/>
+          <rect x="370" y="118" width="220" height="92" rx="12" fill="var(--paper)"/>
+          <rect x="710" y="118" width="220" height="92" rx="12" fill="var(--paper)"/>
+          <path d="M250 164H366" marker-end="url(#ar)"/>
+          <path d="M590 164H706" marker-end="url(#ar)"/>
+        </g>
+        <text class="lbl" x="50" y="156">LORIS</text><text class="soft" x="50" y="182">public class search</text>
+        <text class="lbl" x="390" y="156">Seat Watch</text><text class="soft" x="390" y="182">checks for changes</text>
+        <text class="lbl" x="730" y="156">Your inbox</text><text class="soft" x="730" y="182">one email per opening</text>
+        <g fill="none" stroke="currentColor" stroke-width="1"><path d="M480 210V290H520"/><path d="M140 210V290H100"/></g>
+        <g class="dim">
+          <g fill="none" stroke="currentColor" stroke-width="1"><path d="M250 112V58M370 112V58M590 112V58M710 112V58" stroke-dasharray="3 4"/>
+            <path d="M250 70H370" marker-start="url(#tk)" marker-end="url(#tk)"/><path d="M590 70H710" marker-start="url(#tk)" marker-end="url(#tk)"/></g>
+          <text x="310" y="58" text-anchor="middle" fill="currentColor">every 3 min</text>
+          <text x="650" y="58" text-anchor="middle" fill="currentColor">seconds</text>
+          <g fill="none" stroke="currentColor" stroke-width="1"><path d="M30 216V262M930 216V262" stroke-dasharray="3 4"/><path d="M30 250H930" marker-start="url(#tk)" marker-end="url(#tk)"/></g>
+          <rect x="350" y="238" width="260" height="24" fill="var(--surface)"/>
+          <text x="480" y="255" text-anchor="middle" fill="currentColor">seat opens → you know: ~3 min</text>
+        </g>
+        <text class="soft" x="528" y="294">1 request per course, however many watch it</text>
+        <text class="soft" x="92" y="294" text-anchor="end">no login</text>
+      </svg>
+      <svg class="v" viewBox="0 0 360 600" role="img" aria-labelledby="dv">
+        <title id="dv">LORIS public class search is checked by Seat Watch every 3 minutes; when a section goes from full to open, an email reaches your inbox seconds later.</title>
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          <marker id="tk2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M5 0V10" stroke="currentColor" stroke-width="1.5"/></marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="20" y="30" width="230" height="92" rx="12" fill="var(--paper)"/>
+          <rect x="20" y="250" width="230" height="92" rx="12" fill="var(--paper)"/>
+          <rect x="20" y="470" width="230" height="92" rx="12" fill="var(--paper)"/>
+          <path d="M135 122V246" marker-end="url(#ar2)"/><path d="M135 342V466" marker-end="url(#ar2)"/>
+        </g>
+        <text class="lbl" x="40" y="68">LORIS</text><text class="soft" x="40" y="94">public class search</text>
+        <text class="lbl" x="40" y="288">Seat Watch</text><text class="soft" x="40" y="314">compares seats</text>
+        <text class="lbl" x="40" y="508">Your inbox</text><text class="soft" x="40" y="534">one email per opening</text>
+        <g class="dim">
+          <g fill="none" stroke="currentColor" stroke-width="1"><path d="M256 122H306M256 250H306M256 342H306M256 470H306" stroke-dasharray="3 4"/>
+            <path d="M296 122V250" marker-start="url(#tk2)" marker-end="url(#tk2)"/><path d="M296 342V470" marker-start="url(#tk2)" marker-end="url(#tk2)"/></g>
+          <text x="306" y="190" fill="currentColor" transform="rotate(90 306 190)" text-anchor="middle">every 3 min</text>
+          <text x="306" y="408" fill="currentColor" transform="rotate(90 306 408)" text-anchor="middle">seconds</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap narrow">
+    <h2 id="faq-h">Questions</h2>
+    <details><summary>Do I need to give my LORIS password?</summary>
+      <p>No. Seat Watch reads the same public class search anyone can open without signing in. It never asks for or stores Laurier credentials.</p></details>
+    <details><summary>How fast will I hear about an opening?</summary>
+      <p>Each watched course is checked about every 3 minutes, and the email goes out right after a check sees the change. Seats can fill quickly, so register as soon as it arrives.</p></details>
+    <details><summary>Does it register me for the class?</summary>
+      <p>No. It tells you a seat is open. You still register yourself on LORIS.</p></details>
+    <details><summary>Why do I have to confirm my email?</summary>
+      <p>So nobody can sign someone else up. New sections only start being watched once the email's owner clicks the link we send, which lists exactly what's being added. On a browser where you've already opened My alerts, you can add sections straight away.</p></details>
+    <details><summary>How do I stop alerts?</summary>
+      <p>Click <b>My alerts</b> at the top of the page, or the link in any Seat Watch email. From there you can remove one section or delete your email completely. On a new device, enter your email and we'll send you a link.</p></details>
+    <details><summary>Is this an official Laurier tool?</summary>
+      <p>No. It's made by a student and isn't affiliated with Wilfrid Laurier University.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span>Student-made. Not affiliated with Wilfrid Laurier University.</span><span>Seat data from LORIS's public class search.</span></div>
+</footer>
+
+<script src="/static/index.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Weekly PRs to keep the web app's Python packages patched.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/web"
+    schedule:
+      interval: "weekly"

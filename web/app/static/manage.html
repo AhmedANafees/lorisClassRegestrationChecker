@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Your alerts · Seat Watch</title>
+<link rel="preload" href="/static/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+    <a class="brand" href="/" aria-label="Seat Watch home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><rect x="7" y="7" width="7.5" height="7.5" rx="2" fill="#5b564a"/><rect x="17.5" y="7" width="7.5" height="7.5" rx="2" fill="#5b564a"/><rect x="7" y="17.5" width="7.5" height="7.5" rx="2" fill="#5b564a"/><rect x="17.5" y="17.5" width="7.5" height="7.5" rx="2" fill="#e3a21a"/></svg>
+      Seat Watch</a>
+    <nav class="nav" aria-label="Main"><a href="/#watch">Watch a course</a></nav>
+  </header></div>
+<main class="wrap narrow page">
+  <section id="mine" class="hidden">
+    <h1>Your alerts</h1>
+    <p class="meta" id="who">Loading…</p>
+    <div id="banner"></div>
+    <div class="sections" id="list" style="margin:18px 0"></div>
+    <div class="actions">
+      <a class="btn" href="/#watch">Watch another course</a>
+      <button class="ghost" type="button" id="stopAll">Stop all alerts and delete my email</button>
+    </div>
+    <p class="hint">This browser remembers your alerts page. On a shared computer, <a href="#" id="forget">forget it here</a>.</p>
+  </section>
+
+  <section id="find" class="hidden">
+    <h1>Your alerts</h1>
+    <div id="findBanner"></div>
+    <p class="meta" style="margin-bottom:22px;max-width:52ch">Enter the email you signed up with and we'll send you a link to your alerts. That way only the owner of the email can change them.</p>
+    <form id="findForm">
+      <div style="margin-bottom:14px"><label for="findEmail">Email</label>
+        <input id="findEmail" type="email" placeholder="you@mylaurier.ca" autocomplete="email" required></div>
+      <div id="captcha" style="margin-bottom:14px"></div>
+      <button type="submit" id="findBtn" class="block">Email me my link</button>
+    </form>
+    <div id="findMsg" role="status"></div>
+    <p class="hint">Not signed up yet? <a href="/#watch">Watch a course</a>.</p>
+  </section>
+</main>
+<footer><div class="wrap"><span>Student-made. Not affiliated with Wilfrid Laurier University.</span></div></footer>
+<script src="/static/manage.js" defer></script>
+</body>
+</html>

@@ -4,8 +4,10 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 let current = null, mode = "course";
 
 /* ---------- optional CAPTCHA (Cloudflare Turnstile), only if the server has keys ---------- */
-let captchaWidget = null;
+let captchaWidget = null, senderEmail = null;
 fetch("/api/config").then(r => r.json()).then(cfg => {
+  senderEmail = cfg.sender_email;
+  document.querySelectorAll(".sender-email").forEach(el => { if (senderEmail) el.textContent = senderEmail; });
   if (!cfg.turnstile_site_key) return;
   window.onTurnstileLoad = () => { captchaWidget = turnstile.render("#captcha", { sitekey: cfg.turnstile_site_key, theme: "auto" }); };
   const s = document.createElement("script");
@@ -139,6 +141,7 @@ $("watch-form").addEventListener("submit", async e => {
     } else {
       text = `<b>Check ${esc(email)} for a confirmation email.</b> These sections start being watched once you click the link in it. ` +
              `Nothing there? Check spam, or try again in 10 minutes.`;
+      if (senderEmail) text += `<br><b>Tip:</b> add <b>${esc(senderEmail)}</b> to your contacts so seat alerts don't land in spam.`;
       if (r.email_mode === "log") text += `<br><small>Test mode: emails aren't sent. The link is printed in the server's PowerShell window.</small>`;
     }
     msg("watchMsg", text, "ok");

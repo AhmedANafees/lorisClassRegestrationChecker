@@ -127,7 +127,8 @@ def health():
 
 @app.get("/api/config")
 def config():
-    return {"turnstile_site_key": security.turnstile_site_key() or None}
+    return {"turnstile_site_key": security.turnstile_site_key() or None,
+            "sender_email": mailer.sender_address() if mailer.is_configured() else None}
 
 
 # ---------- LORIS lookups ----------

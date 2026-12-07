@@ -531,3 +531,13 @@ def test_privacy_page(client):
     r = client.get("/privacy")
     assert r.status_code == 200 and "Deleting your data" in r.text and "<script>" not in r.text
     assert 'href="/privacy"' in client.get("/").text
+
+
+def test_contacts_tip(client, monkeypatch, patch):
+    sent = patch
+    assert client.get("/api/config").json()["sender_email"] is None   # test mode: no tip
+    monkeypatch.setenv("GMAIL_CLIENT_ID", "a"); monkeypatch.setenv("GMAIL_CLIENT_SECRET", "b")
+    monkeypatch.setenv("GMAIL_REFRESH_TOKEN", "c"); monkeypatch.setenv("EMAIL_FROM", "Hawkeye <hawkeye.alerts.waterloo@gmail.com>")
+    assert client.get("/api/config").json()["sender_email"] == "hawkeye.alerts.waterloo@gmail.com"
+    signup(client, "tip@x.ca")
+    assert "add hawkeye.alerts.waterloo@gmail.com to your contacts" in sent[-1][2]

@@ -40,7 +40,12 @@ async function load() {
   const d = await r.json();
   show("mine");
   $("who").textContent = `Alerts for ${d.email}`;
-  if (justConfirmed) $("banner").innerHTML = `<div class="msg ok">Confirmed. Alerts are on. You can always get back here from <b>My alerts</b> at the top of Hawkeye.</div>`;
+  if (justConfirmed) {
+    $("banner").innerHTML = `<div class="msg ok">Confirmed. Alerts are on. You can always get back here from <b>My alerts</b> at the top of Hawkeye.<span id="tip"></span></div>`;
+    fetch("/api/config").then(r => r.json()).then(cfg => {
+      if (cfg.sender_email && $("tip")) $("tip").innerHTML = `<br><b>One more thing:</b> add <b>${esc(cfg.sender_email)}</b> to your contacts so seat alerts go to your inbox, not spam.`;
+    }).catch(() => {});
+  }
   else if (staleLink) $("banner").innerHTML = `<div class="msg err">That confirmation link was replaced by a newer email, or the request expired. Use the latest email, or add the sections again from here.</div>`;
   else if (!d.confirmed) $("banner").innerHTML = `<div class="msg err">Not confirmed yet. Click the link in your confirmation email to turn alerts on.</div>`;
   else $("banner").innerHTML = "";

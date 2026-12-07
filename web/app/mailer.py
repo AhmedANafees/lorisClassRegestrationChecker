@@ -35,6 +35,22 @@ def base_url():
     return os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
 
 
+def sender_address():
+    """The bare address emails come from (for 'add us to your contacts')."""
+    return parseaddr(os.environ.get("EMAIL_FROM", ""))[1] or None
+
+
+def _contacts_tip_text():
+    a = sender_address()
+    return f"\n\nTip: add {a} to your contacts so seat alerts don't land in spam." if a else ""
+
+
+def _contacts_tip_html():
+    a = sender_address()
+    return (f"<p style='color:#666;font-size:13px'>Tip: add <b>{html.escape(a)}</b> to your contacts "
+            f"so seat alerts don't land in spam.</p>") if a else ""
+
+
 def provider():
     if os.environ.get("RESEND_API_KEY"):
         return "resend"
@@ -183,14 +199,14 @@ def queue_confirmation(db, sub, code, watches):
     text = (intro + "\n" + "\n".join("  - " + l for l in lines) +
             f"\n\nConfirm here:\n{link}\n\n"
             "If this wasn't you, ignore this email. Nothing is added unless you click the link, "
-            "and the request is deleted after 48 hours.")
+            "and the request is deleted after 48 hours." + _contacts_tip_text())
     items = "".join(f"<li>{html.escape(l)}</li>" for l in lines)
     return queue(db, sub, "confirm", subject, text, _wrap(
         f"<p>{html.escape(intro)}</p><ul>{items}</ul>"
         f"<p><a href='{link}' style='background:#191711;color:#f5f1e8;padding:12px 18px;font-weight:600;"
         f"border-radius:6px;text-decoration:none'>Confirm</a></p>"
         f"<p style='color:#666;font-size:13px'>If this wasn't you, ignore this email. Nothing is added "
-        f"unless you click the button, and the request is deleted after 48 hours.</p>"))
+        f"unless you click the button, and the request is deleted after 48 hours.</p>" + _contacts_tip_html()))
 
 
 def queue_opening_alert(db, sub, sections):

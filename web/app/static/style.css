@@ -188,3 +188,10 @@ td.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .pill.pending{background:var(--gold-soft);color:var(--gold-ink)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+
+/* long-form text pages (privacy) */
+.prose h2{font-size:1.3rem;margin:34px 0 10px}
+.prose p,.prose li{color:var(--ink);max-width:66ch}
+.prose ul{padding-left:1.2em;margin:0}
+.prose li{margin:6px 0}
+.prose p{margin:10px 0}

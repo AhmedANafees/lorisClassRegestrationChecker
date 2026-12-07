@@ -91,6 +91,11 @@ def index():
     return FileResponse(STATIC / "index.html")
 
 
+@app.get("/privacy")
+def privacy_page():
+    return FileResponse(STATIC / "privacy.html")
+
+
 @app.get("/manage")
 def manage_page():
     return FileResponse(STATIC / "manage.html")

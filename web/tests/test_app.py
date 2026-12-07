@@ -525,3 +525,9 @@ def test_gmail_bad_refresh_token_is_a_retryable_error(monkeypatch):
     monkeypatch.setattr(mailer.httpx, "post", lambda url, **kw: httpx.Response(400, json={"error": "invalid_grant"}))
     err = mailer._send_gmail("s@x.ca", "x", "x", "x")
     assert err and "Gmail sign-in failed" in err and "invalid_grant" in err
+
+
+def test_privacy_page(client):
+    r = client.get("/privacy")
+    assert r.status_code == 200 and "Deleting your data" in r.text and "<script>" not in r.text
+    assert 'href="/privacy"' in client.get("/").text

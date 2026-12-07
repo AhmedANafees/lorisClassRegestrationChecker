@@ -38,7 +38,8 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;letter-spacing:-.01em;text-decoration:none}
-.brand svg{flex:none}
+.brand svg{flex:none;border-radius:8px}
+@media (prefers-color-scheme:dark){.brand svg{box-shadow:0 0 0 1px var(--line-strong)}}
 .nav{display:flex;gap:4px}
 .nav a{text-decoration:none;color:var(--muted);font-size:.95rem;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;transition:color .2s,background .2s}
 .nav a:hover{color:var(--ink);background:var(--surface)}

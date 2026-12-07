@@ -2,16 +2,25 @@
 Email, in two steps:
   1. queue_*()       -> builds the message and saves it to the notifications
                         table (status "pending"). This is the log.
-  2. deliver_pending() -> sends pending messages via Resend, marks them
-                        "sent", or retries up to MAX_ATTEMPTS then "failed".
+  2. deliver_pending() -> sends pending messages, marks them "sent", or
+                        retries up to MAX_ATTEMPTS then "failed".
 
-If RESEND_API_KEY isn't set, "sending" just prints to the log, which is
-handy for local testing.
+How mail is sent, whichever is set up first:
+  - Resend:     RESEND_API_KEY (+ EMAIL_FROM on a domain you verified)
+  - Gmail API:  GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN
+                (+ EMAIL_FROM with that Gmail address). Free; works on
+                Railway's Hobby plan because it's HTTPS, not SMTP.
+  - Neither:    emails are printed to the log (local testing).
 """
 
+import base64
 import html
 import logging
 import os
+import threading
+import time
+from email.message import EmailMessage
+from email.utils import formataddr, make_msgid, parseaddr
 
 import httpx
 from sqlalchemy import select
@@ -26,23 +35,92 @@ def base_url():
     return os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
 
 
+def provider():
+    if os.environ.get("RESEND_API_KEY"):
+        return "resend"
+    if all(os.environ.get(k) for k in ("GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN")):
+        return "gmail"
+    return None
+
+
+def is_configured():
+    return provider() is not None
+
+
 def send(to, subject, text, html_body=None):
     """Low-level send. Returns None on success, or an error string."""
-    api_key = os.environ.get("RESEND_API_KEY")
-    sender = os.environ.get("EMAIL_FROM", "Hawkeye <onboarding@resend.dev>")
-    if not api_key:
+    html_body = html_body or f"<pre style='font-family:inherit'>{html.escape(text)}</pre>"
+    which = provider()
+    if which is None:
         log.info("[email disabled - printing instead] To: %s | %s\n%s", to, subject, text)
         return None
     try:
-        r = httpx.post("https://api.resend.com/emails", timeout=15, headers={
-            "Authorization": f"Bearer {api_key}"}, json={
-            "from": sender, "to": [to], "subject": subject, "text": text,
-            "html": html_body or f"<pre style='font-family:inherit'>{html.escape(text)}</pre>"})
-        if r.status_code >= 300:
-            return f"Resend {r.status_code}: {r.text[:300]}"
-        return None
+        if which == "resend":
+            return _send_resend(to, subject, text, html_body)
+        return _send_gmail(to, subject, text, html_body)
     except httpx.HTTPError as e:
         return f"{type(e).__name__}: {e}"[:300]
+
+
+def _send_resend(to, subject, text, html_body):
+    sender = os.environ.get("EMAIL_FROM", "Hawkeye <onboarding@resend.dev>")
+    r = httpx.post("https://api.resend.com/emails", timeout=15,
+                   headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}"},
+                   json={"from": sender, "to": [to], "subject": subject, "text": text, "html": html_body})
+    return None if r.status_code < 300 else f"Resend {r.status_code}: {r.text[:300]}"
+
+
+# ---- Gmail API ----
+_gmail_token = {"value": None, "expires": 0.0}
+_gmail_lock = threading.Lock()
+
+
+def _gmail_access_token(force=False):
+    """Swap the long-lived refresh token for a ~1 hour access token, cached."""
+    with _gmail_lock:
+        if not force and _gmail_token["value"] and time.time() < _gmail_token["expires"] - 60:
+            return _gmail_token["value"]
+        r = httpx.post("https://oauth2.googleapis.com/token", timeout=15, data={
+            "client_id": os.environ["GMAIL_CLIENT_ID"],
+            "client_secret": os.environ["GMAIL_CLIENT_SECRET"],
+            "refresh_token": os.environ["GMAIL_REFRESH_TOKEN"],
+            "grant_type": "refresh_token"})
+        if r.status_code >= 300:
+            # "invalid_grant" usually means the refresh token was revoked or expired:
+            # run scripts/gmail_auth.py again and update GMAIL_REFRESH_TOKEN.
+            raise RuntimeError(f"Gmail sign-in failed ({r.status_code}): {r.text[:200]}")
+        data = r.json()
+        _gmail_token.update(value=data["access_token"], expires=time.time() + int(data.get("expires_in", 3600)))
+        return _gmail_token["value"]
+
+
+def _gmail_raw(to, subject, text, html_body):
+    name, addr = parseaddr(os.environ.get("EMAIL_FROM", ""))
+    msg = EmailMessage()
+    msg["From"] = formataddr((name or "Hawkeye", addr)) if addr else "me"
+    msg["To"] = to
+    msg["Subject"] = subject
+    msg["Message-ID"] = make_msgid(domain="hawkeye.local")
+    msg.set_content(text)
+    msg.add_alternative(html_body, subtype="html")
+    return base64.urlsafe_b64encode(msg.as_bytes()).decode()
+
+
+def _send_gmail(to, subject, text, html_body):
+    try:
+        token = _gmail_access_token()
+    except RuntimeError as e:
+        return str(e)
+    raw = _gmail_raw(to, subject, text, html_body)
+    url = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
+    r = httpx.post(url, timeout=20, headers={"Authorization": f"Bearer {token}"}, json={"raw": raw})
+    if r.status_code == 401:  # access token went stale early: refresh once and retry
+        try:
+            token = _gmail_access_token(force=True)
+        except RuntimeError as e:
+            return str(e)
+        r = httpx.post(url, timeout=20, headers={"Authorization": f"Bearer {token}"}, json={"raw": raw})
+    return None if r.status_code < 300 else f"Gmail {r.status_code}: {r.text[:300]}"
 
 
 def _wrap(body_html):

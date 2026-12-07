@@ -283,8 +283,8 @@ def add_watch(body: WatchRequest, request: Request):
             mailer.deliver_pending(db, only_ids=[to_send.id])
 
     return {"status": "check_email",
-            # No RESEND_API_KEY = local testing: emails print in the server window.
-            "email_mode": "send" if os.environ.get("RESEND_API_KEY") else "log"}
+            # No email service set up = local testing: emails print in the server window.
+            "email_mode": "send" if mailer.is_configured() else "log"}
 
 
 def _new_watch(sub, s, active):
@@ -352,7 +352,7 @@ def access_link(body: AccessLinkRequest, request: Request):
     if not EMAIL_RE.match(email):
         raise HTTPException(400, "That email doesn't look right.")
     security.verify_turnstile(body.captcha, security.client_ip(request))
-    answer = {"ok": True, "email_mode": "send" if os.environ.get("RESEND_API_KEY") else "log"}
+    answer = {"ok": True, "email_mode": "send" if mailer.is_configured() else "log"}
     with SessionLocal() as db:
         sub = db.scalar(select(Subscriber).where(Subscriber.email == email))
         if not sub:

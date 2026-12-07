@@ -489,3 +489,39 @@ def test_access_link_for_returning_students(client, patch):
 def test_access_link_rate_limited(client):
     codes = [client.post("/api/access-link", json={"email": f"p{i}@x.ca"}).status_code for i in range(7)]
     assert codes[:5] == [200] * 5 and codes[5] == 429
+
+
+def test_gmail_api_sending(monkeypatch):
+    import base64, email
+    monkeypatch.setenv("GMAIL_CLIENT_ID", "cid"); monkeypatch.setenv("GMAIL_CLIENT_SECRET", "cs")
+    monkeypatch.setenv("GMAIL_REFRESH_TOKEN", "rt"); monkeypatch.setenv("EMAIL_FROM", "Hawkeye <hawkeye.alerts.waterloo@gmail.com>")
+    mailer._gmail_token.update(value=None, expires=0)
+    calls = []
+
+    def fake_post(url, **kw):
+        calls.append((url, kw))
+        if "oauth2" in url:
+            return httpx.Response(200, json={"access_token": "AT", "expires_in": 3600})
+        return httpx.Response(200, json={"id": "m1"})
+    monkeypatch.setattr(mailer.httpx, "post", fake_post)
+    assert mailer.provider() == "gmail" and mailer.is_configured()
+    err = mailer._send_gmail("s@x.ca", "Seat open: CP 212 A", "2 of 50 seats open", "<p>2 of 50</p>")
+    assert err is None
+    assert calls[0][1]["data"]["grant_type"] == "refresh_token"
+    url, kw = calls[1]
+    assert url.endswith("/users/me/messages/send") and kw["headers"]["Authorization"] == "Bearer AT"
+    msg = email.message_from_bytes(base64.urlsafe_b64decode(kw["json"]["raw"]))
+    assert msg["To"] == "s@x.ca" and "hawkeye.alerts.waterloo@gmail.com" in msg["From"]
+    assert msg["Subject"] == "Seat open: CP 212 A" and msg.is_multipart()
+    # Second send reuses the cached access token (no new sign-in call)
+    mailer._send_gmail("t@x.ca", "Hi", "x", "<p>x</p>")
+    assert sum(1 for u, _ in calls if "oauth2" in u) == 1
+
+
+def test_gmail_bad_refresh_token_is_a_retryable_error(monkeypatch):
+    monkeypatch.setenv("GMAIL_CLIENT_ID", "cid"); monkeypatch.setenv("GMAIL_CLIENT_SECRET", "cs")
+    monkeypatch.setenv("GMAIL_REFRESH_TOKEN", "revoked")
+    mailer._gmail_token.update(value=None, expires=0)
+    monkeypatch.setattr(mailer.httpx, "post", lambda url, **kw: httpx.Response(400, json={"error": "invalid_grant"}))
+    err = mailer._send_gmail("s@x.ca", "x", "x", "x")
+    assert err and "Gmail sign-in failed" in err and "invalid_grant" in err

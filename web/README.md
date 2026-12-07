@@ -75,7 +75,29 @@ including the confirm link, which you can paste into your browser.
 
 `railway.json` already sets the start command and health check.
 
-## Email with Resend
+## Email: free Gmail option
+
+Railway's Hobby plan blocks SMTP, so email goes through an HTTPS API. The free
+option sends from a Gmail account through the Gmail API (about 500 emails a day).
+
+1. Go to console.cloud.google.com and create a project called "Hawkeye".
+2. **APIs & Services → Library**: enable the **Gmail API**.
+3. **Google Auth Platform**:
+   - **Branding:** app name "Hawkeye", with your support email.
+   - **Audience:** External. Then **Publish app**, so it's "In production".
+     Apps left in "Testing" have their sign-in expire after 7 days.
+   - **Data Access:** add the scope `.../auth/gmail.send`.
+   - **Clients → Create client:** choose **Desktop app**, then copy the Client ID and secret.
+4. On your PC, in the `web` folder with the venv active, run `python scripts\gmail_auth.py`.
+   Paste the Client ID and secret, then sign in as the Hawkeye Gmail account. You'll see
+   "Google hasn't verified this app", which is expected for your own app: click
+   **Advanced → Go to Hawkeye**, then allow sending email.
+5. Paste the four printed lines into Railway's **Variables** and **Deploy**.
+
+If emails start failing with "Gmail sign-in failed … invalid_grant", the
+link was revoked. Run step 4 again and update `GMAIL_REFRESH_TOKEN`.
+
+## Email with Resend (needs your own domain)
 
 1. Sign up at resend.com. The free tier covers 3,000 emails/month and 100/day.
 2. **You need a domain you own** to email other students. Without one,

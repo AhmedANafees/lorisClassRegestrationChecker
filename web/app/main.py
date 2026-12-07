@@ -35,7 +35,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Seat Watch", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app = FastAPI(title="Hawkeye", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.add_middleware(security.BodySizeLimit)
 app.add_middleware(security.SecurityHeaders)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

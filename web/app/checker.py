@@ -139,7 +139,7 @@ def _track_health(db, groups, errors):
         HEALTH["consecutive_failures"] += 1
         if (HEALTH["consecutive_failures"] >= FAILURES_BEFORE_ADMIN_ALERT
                 and not HEALTH["admin_alerted"] and admin):
-            mailer.queue_admin_alert(db, admin, "Seat Watch: LORIS checks are failing",
+            mailer.queue_admin_alert(db, admin, "Hawkeye: LORIS checks are failing",
                                      f"The last {HEALTH['consecutive_failures']} check cycles all failed.\n"
                                      "Latest errors:\n" + "\n".join(errors[:10]) +
                                      "\n\nLORIS may have changed or be blocking the server. "
@@ -148,7 +148,7 @@ def _track_health(db, groups, errors):
             db.commit()
     elif groups:
         if HEALTH["admin_alerted"] and admin:
-            mailer.queue_admin_alert(db, admin, "Seat Watch: LORIS checks recovered",
+            mailer.queue_admin_alert(db, admin, "Hawkeye: LORIS checks recovered",
                                      "Checks are succeeding again.")
             db.commit()
         HEALTH["consecutive_failures"] = 0

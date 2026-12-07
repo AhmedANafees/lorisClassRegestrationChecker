@@ -1,5 +1,5 @@
 """
-Local testing only: makes Seat Watch think every watched section is FULL,
+Local testing only: makes Hawkeye think every watched section is FULL,
 so the next "Run check now" sends a "Seat open" alert for any section that
 really has seats on LORIS.
 

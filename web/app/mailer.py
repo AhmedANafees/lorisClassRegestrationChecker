@@ -29,7 +29,7 @@ def base_url():
 def send(to, subject, text, html_body=None):
     """Low-level send. Returns None on success, or an error string."""
     api_key = os.environ.get("RESEND_API_KEY")
-    sender = os.environ.get("EMAIL_FROM", "Seat Watch <onboarding@resend.dev>")
+    sender = os.environ.get("EMAIL_FROM", "Hawkeye <onboarding@resend.dev>")
     if not api_key:
         log.info("[email disabled - printing instead] To: %s | %s\n%s", to, subject, text)
         return None
@@ -82,11 +82,11 @@ def queue_access_link(db, sub):
     confirm link, since clicking it proves they own the address."""
     link = (f"{base_url()}/manage?token={sub.token}" if sub.confirmed
             else f"{base_url()}/confirm?token={sub.token}")
-    text = (f"Here's the link to your Seat Watch alerts:\n{link}\n\n"
+    text = (f"Here's the link to your Hawkeye alerts:\n{link}\n\n"
             "Anyone with this link can change your alerts, so don't share it.\n"
             "If you didn't ask for it, you can ignore this email.")
-    return queue(db, sub, "access", "Your Seat Watch alerts link", text, _wrap(
-        f"<p>Here's the link to your Seat Watch alerts.</p>"
+    return queue(db, sub, "access", "Your Hawkeye alerts link", text, _wrap(
+        f"<p>Here's the link to your Hawkeye alerts.</p>"
         f"<p><a href='{link}' style='background:#191711;color:#f5f1e8;padding:12px 18px;font-weight:600;"
         f"border-radius:6px;text-decoration:none'>Open my alerts</a></p>"
         f"<p style='color:#666;font-size:13px'>Anyone with this link can change your alerts, so don't share it. "
@@ -99,9 +99,9 @@ def queue_confirmation(db, sub, code, watches):
     link = f"{base_url()}/confirm?token={sub.token}&code={code}"
     lines = [f"{w.subject} {w.course_number} {w.section} (CRN {w.crn}, {w.term_desc})" for w in watches]
     first_time = not sub.confirmed
-    subject = "Confirm your Seat Watch alerts" if first_time else "Confirm new sections for your Seat Watch alerts"
-    intro = ("Someone (hopefully you) asked Seat Watch to email you when a seat opens in:"
-             if first_time else "Someone asked to add these sections to your Seat Watch alerts:")
+    subject = "Confirm your Hawkeye alerts" if first_time else "Confirm new sections for your Hawkeye alerts"
+    intro = ("Someone (hopefully you) asked Hawkeye to email you when a seat opens in:"
+             if first_time else "Someone asked to add these sections to your Hawkeye alerts:")
     text = (intro + "\n" + "\n".join("  - " + l for l in lines) +
             f"\n\nConfirm here:\n{link}\n\n"
             "If this wasn't you, ignore this email. Nothing is added unless you click the link, "

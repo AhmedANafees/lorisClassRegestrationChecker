@@ -1,4 +1,4 @@
-# Seat Watch (web version)
+# Hawkeye (web version)
 
 A website where any Laurier student can pick a full course section and get an
 email when a seat opens. It runs 24/7 in the cloud, so your PC doesn't have to stay on.
@@ -82,7 +82,7 @@ including the confirm link, which you can paste into your browser.
    Resend's test sender `onboarding@resend.dev` can only send to *your own*
    address. A cheap `.ca` or `.xyz` domain works: add it in **Resend → Domains**,
    then copy the DNS records it gives you to your domain registrar.
-3. Set `EMAIL_FROM=Laurier Seat Watch <alerts@yourdomain.ca>` and create an API key.
+3. Set `EMAIL_FROM=Laurier Hawkeye <alerts@yourdomain.ca>` and create an API key.
 
 ## Settings
 

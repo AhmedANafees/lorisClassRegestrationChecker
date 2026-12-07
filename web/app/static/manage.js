@@ -40,7 +40,7 @@ async function load() {
   const d = await r.json();
   show("mine");
   $("who").textContent = `Alerts for ${d.email}`;
-  if (justConfirmed) $("banner").innerHTML = `<div class="msg ok">Confirmed. Alerts are on. You can always get back here from <b>My alerts</b> at the top of Seat Watch.</div>`;
+  if (justConfirmed) $("banner").innerHTML = `<div class="msg ok">Confirmed. Alerts are on. You can always get back here from <b>My alerts</b> at the top of Hawkeye.</div>`;
   else if (staleLink) $("banner").innerHTML = `<div class="msg err">That confirmation link was replaced by a newer email, or the request expired. Use the latest email, or add the sections again from here.</div>`;
   else if (!d.confirmed) $("banner").innerHTML = `<div class="msg err">Not confirmed yet. Click the link in your confirmation email to turn alerts on.</div>`;
   else $("banner").innerHTML = "";
@@ -63,7 +63,7 @@ $("list").addEventListener("click", async e => {
   catch (err) { e.target.disabled = false; $("banner").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; }
 });
 $("stopAll").addEventListener("click", async () => {
-  if (!confirm("Stop all alerts and delete your email from Seat Watch?")) return;
+  if (!confirm("Stop all alerts and delete your email from Hawkeye?")) return;
   try { await post("/api/manage/remove", { token }); showFind("All alerts stopped and your email was deleted."); }
   catch (err) { $("banner").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; }
 });

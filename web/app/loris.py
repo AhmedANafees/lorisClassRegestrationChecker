@@ -24,7 +24,7 @@ import os
 
 BASE = "https://loris.wlu.ca/register/ssb"
 _contact = os.environ.get("LORIS_CONTACT_EMAIL", "").strip()
-USER_AGENT = "SeatWatch/1.0 (student-run seat notifier" + (f"; {_contact}" if _contact else "") + ")"
+USER_AGENT = "Hawkeye/1.0 (student-run seat notifier" + (f"; {_contact}" if _contact else "") + ")"
 log = logging.getLogger(__name__)
 
 
@@ -39,7 +39,7 @@ class LorisBusy(LorisError):
 class RequestBudget:
     """Token bucket shared by the WHOLE app (web lookups + checker), so no
     amount of traffic to our site can make us send LORIS more than RATE
-    requests/second. That stops anyone using Seat Watch to flood LORIS."""
+    requests/second. That stops anyone using Hawkeye to flood LORIS."""
 
     def __init__(self, rate, burst):
         self.rate, self.capacity = rate, burst
